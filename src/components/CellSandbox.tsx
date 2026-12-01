@@ -13,7 +13,7 @@ import {
 import { trackEventOnce } from '../analytics';
 import { GENES, GeneId, ReadingDepth } from '../data/hsContent';
 import { SeoRouteConfig } from '../data/seoRoutes';
-import { ProjectedPin, ProteinHoverInfo, RbcSceneEngine } from '../scene/RbcSceneEngine';
+import type { ProjectedPin, ProteinHoverInfo, RbcSceneEngine } from '../scene/RbcSceneEngine';
 
 interface CellSandboxProps {
   route: SeoRouteConfig;
@@ -69,14 +69,17 @@ export const CellSandbox: React.FC<CellSandboxProps> = ({
   const [paused, setPaused] = useState<boolean>(false);
   const [hoveredGene, setHoveredGene] = useState<GeneId | null>(null);
   const [pinHoveredGene, setPinHoveredGene] = useState<GeneId | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState<boolean>(false);
 
   const effectiveHoveredGene = hoveredGene ?? pinHoveredGene;
 
-  // Keep latest callbacks in refs so Three.js event listeners never go stale
+  // Keep latest callbacks and state in refs so async Three.js chunk boot & listeners never go stale
   const diveChangeRef = useRef(onDiveChange);
   const geneChangeRef = useRef(onGeneChange);
+  const latestSceneStateRef = useRef({ dive, severity, selectedGene, isolateMembrane, paused });
   diveChangeRef.current = onDiveChange;
   geneChangeRef.current = onGeneChange;
+  latestSceneStateRef.current = { dive, severity, selectedGene, isolateMembrane, paused };
 
   const handlePinMouseEnter = useCallback((gene?: GeneId) => {
     if (!gene) return;
@@ -151,26 +154,32 @@ export const CellSandbox: React.FC<CellSandboxProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!mountRef.current) return;
-    const engine = new RbcSceneEngine(
-      mountRef.current,
-      {
-        dive,
-        severity,
-        selectedGene,
-        isolateMembrane,
-        paused,
-      },
-      {
-        onPinsUpdate: handlePinsUpdate,
-        onDiveRequest: (target) => diveChangeRef.current(target),
-        onGenePick: (gene) => geneChangeRef.current(gene, false),
-        onProteinHover: handleProteinHover,
-      }
-    );
-    engineRef.current = engine;
+    const mountEl = mountRef.current;
+    if (!mountEl) return;
+    let cancelled = false;
+
+    import('../scene/RbcSceneEngine')
+      .then(({ RbcSceneEngine: EngineCtor }) => {
+        if (cancelled || !mountRef.current) return;
+        try {
+          const engine = new EngineCtor(mountRef.current, latestSceneStateRef.current, {
+            onPinsUpdate: handlePinsUpdate,
+            onDiveRequest: (target) => diveChangeRef.current(target),
+            onGenePick: (gene) => geneChangeRef.current(gene, false),
+            onProteinHover: handleProteinHover,
+          });
+          engineRef.current = engine;
+        } catch {
+          setWebglUnavailable(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setWebglUnavailable(true);
+      });
+
     return () => {
-      engine.dispose();
+      cancelled = true;
+      engineRef.current?.dispose();
       engineRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -344,8 +353,19 @@ export const CellSandbox: React.FC<CellSandboxProps> = ({
 
   return (
     <section id="explorer" className="stage-hero" aria-label="Interactive 3D Red Blood Cell">
-      {/* Full-Bleed 3D WebGL Canvas */}
-      <div ref={mountRef} className="stage-canvas" />
+      {/* Full-Bleed 3D WebGL Canvas (with graceful static fallback if WebGL is unavailable) */}
+      <div ref={mountRef} className="stage-canvas">
+        {webglUnavailable && (
+          <div className="stage-webgl-fallback">
+            <img
+              src="/og-image.png"
+              alt="Interactive 3D biconcave red blood cell model for hereditary spherocytosis"
+              width={1200}
+              height={630}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Floating Tactile Cursor Tooltip when Hovering Clickable 3D Proteins */}
       <div
@@ -483,18 +503,20 @@ export const CellSandbox: React.FC<CellSandboxProps> = ({
         }}
       >
         <p className="eyebrow">
-          <span className="unit-exact">7.5 μm</span> · Interactive 3D Erythrocyte
+          {route.kind === 'home' ? (
+            <>
+              <span className="unit-exact">7.5 μm</span> · Interactive 3D Erythrocyte
+            </>
+          ) : (
+            route.kicker
+          )}
         </p>
         {route.kind === 'home' ? (
           <h1 className="stage-headline">Hereditary Spherocytosis</h1>
         ) : (
           <p className="stage-headline">{route.shortLabel}</p>
         )}
-        <p className="stage-lead">
-          {depth === 'plain'
-            ? 'Explore how missing membrane anchors reshape a red blood cell. Drag to orbit, pick a gene below, or click the reticle to drill inside the membrane.'
-            : 'Interactive parametric erythrocyte with Beer–Lambert hemoglobin optics. Drill directly through the phospholipid bilayer into the vertical ankyrin–band 3–spectrin complex.'}
-        </p>
+        <p className="stage-lead">{route.lead[depth]}</p>
       </div>
 
       {/* Top-Left Molecular Breadcrumb (emerges smoothly once zoomed into the cutaway) */}
@@ -726,7 +748,7 @@ export const CellSandbox: React.FC<CellSandboxProps> = ({
               />
               <div>
                 <div className="micro-gene-title-row">
-                  <h3>{activeGene.protein[depth]}</h3>
+                  <p className="micro-gene-title">{activeGene.protein[depth]}</p>
                   <span className="micro-gene-inherit">{activeGene.inheritance[depth]}</span>
                 </div>
                 <p>{activeGene.mechanism[depth]}</p>

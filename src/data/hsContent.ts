@@ -224,32 +224,32 @@ export const SPLEEN_ROLE_TABLE = [
 
 export const INHERITANCE_STATS = [
   {
-    label: { plain: 'Passed from one parent', clinical: 'Autosomal Dominant' },
+    label: { plain: 'Passed from one parent (autosomal dominant)', clinical: 'Autosomal Dominant' },
     percent: '65–70%',
     width: 68,
     genes: 'ANK1, SLC4A1, SPTB',
     detail: {
-      plain: 'A single altered copy is enough to cause HS, usually mild to moderate.',
+      plain: 'A single altered copy causes autosomal dominant HS, usually mild to moderate.',
       clinical: 'Heterozygous pathogenic variants; generally not transfusion-dependent beyond infancy.',
     },
   },
   {
-    label: { plain: 'New spontaneous change', clinical: 'De Novo Variants' },
+    label: { plain: 'New spontaneous change (de novo)', clinical: 'De Novo Variants' },
     percent: '15–20%',
     width: 18,
     genes: 'Most often ANK1',
     detail: {
-      plain: 'Neither parent carries HS — the variant arises for the first time in the child.',
+      plain: 'Neither parent carries HS — the variant arises de novo for the first time in the child.',
       clinical: 'Predominantly ANK1 due to high G/C content predisposing to slipped-strand mispairing; acts as new AD disease.',
     },
   },
   {
-    label: { plain: 'Passed from both parents', clinical: 'Autosomal Recessive' },
+    label: { plain: 'Passed from both parents (autosomal recessive)', clinical: 'Autosomal Recessive' },
     percent: '5–15%',
     width: 14,
     genes: 'SPTA1, EPB42, rare ANK1 / SLC4A1',
     detail: {
-      plain: 'Both parents are unaffected carriers; SPTA1 forms tend to be more severe.',
+      plain: 'Both parents are unaffected carriers; autosomal recessive SPTA1 forms tend to be more severe.',
       clinical: 'Biallelic variants; SPTA1 null + α-LEPRA causes severe HS responsive to splenectomy.',
     },
   },

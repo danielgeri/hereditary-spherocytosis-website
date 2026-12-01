@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Check, ChevronDown, Download } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import {
   DIAGNOSTIC_TESTS,
   GENES,
@@ -14,7 +14,6 @@ import {
   SeoRouteConfig,
   SITE_LAST_UPDATED,
 } from '../data/seoRoutes';
-import { usePwaInstall } from '../pwa';
 import { RouteSpotlight } from './RouteSpotlight';
 
 interface EditorialSectionsProps {
@@ -33,7 +32,6 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
   onFocusScene,
 }) => {
   const onlyMutatedGenes = GENES.filter((g) => g.id !== 'healthy');
-  const { canPromptInstall, isStandalone, isIosSafari, triggerInstall } = usePwaInstall();
 
   const handleRouteLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string, hash?: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -45,6 +43,11 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
     getSeoRoute('/diagnosis/ema-binding-test/'),
     getSeoRoute('/diagnosis/mchc-newborn-hs/'),
     getSeoRoute('/hs-vs-hereditary-xerocytosis/'),
+  ];
+
+  const careGuides = [
+    getSeoRoute('/treatment/splenectomy-and-vaccines/'),
+    getSeoRoute('/care/aplastic-crisis-folate-gallstones/'),
   ];
 
   return (
@@ -96,7 +99,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               <h3>{depth === 'plain' ? 'Membrane micro-shedding' : 'Microvesiculation'}</h3>
               <p>
                 {depth === 'plain'
-                  ? 'Unanchored pockets of the outer lipid layer pinch off as microscopic droplets — shrinking surface area while cell volume stays roughly the same.'
+                  ? 'Unanchored pockets of the outer lipid layer pinch off as microscopic droplets (microvesiculation) — shrinking surface-area-to-volume (SA/V) ratio while cell volume stays roughly the same.'
                   : 'Unsupported bilayer domains shed lipid microvesicles (along with band 3 complexes), progressively lowering the surface-area-to-volume (SA/V) ratio.'}
               </p>
               <button
@@ -113,7 +116,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               <h3>{depth === 'plain' ? 'Disc becomes a sphere' : 'Spherocyte transformation'}</h3>
               <p>
                 {depth === 'plain'
-                  ? 'With less surface fabric wrapping the same interior, geometry forces the soft biconcave disc into a compact, stiffer sphere with no pale center.'
+                  ? 'With less surface fabric wrapping the same interior, geometry forces the soft biconcave disc into a compact, stiffer sphere with no pale center and dense hemoglobin (MCHC ≥36 g/dL).'
                   : 'Reduced SA/V eliminates central pallor, raises MCHC (typically ≥36 g/dL), increases passive Na⁺/K⁺ permeability, and sharply decreases osmotic tolerance.'}
               </p>
               <button
@@ -130,11 +133,15 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               <h3>{depth === 'plain' ? 'Cleared by the spleen' : 'Splenic conditioning'}</h3>
               <p>
                 {depth === 'plain'
-                  ? 'Stiff spheres cannot fold cleanly through the spleen’s tight filtering cords, shedding even more membrane and being recycled early — causing anemia, enlarged spleen, and pigment gallstones.'
+                  ? 'Stiff spheres cannot fold cleanly through the spleen’s tight filtering cords, shedding even more membrane and being recycled early — causing hemolytic anemia, enlarged spleen (splenomegaly), and pigment gallstones (cholelithiasis).'
                   : 'Impaired passage through splenic cord fenestrations exposes spherocytes to an acidotic, oxidizing microenvironment and red pulp macrophage phagocytosis.'}
               </p>
-              <a href="#care" className="inline-jump">
-                Management &amp; splenectomy <ArrowUpRight size={14} />
+              <a
+                href="/treatment/splenectomy-and-vaccines/"
+                className="inline-jump"
+                onClick={(e) => handleRouteLink(e, '/treatment/splenectomy-and-vaccines/')}
+              >
+                Splenectomy &amp; vaccines guide <ArrowUpRight size={14} />
               </a>
             </article>
           </div>
@@ -197,10 +204,14 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 {onlyMutatedGenes.map((g) => (
                   <tr key={g.id}>
                     <td>
-                      <span className="gene-badge">
+                      <a
+                        href={`/genes/${g.id.toLowerCase()}/`}
+                        className="gene-badge gene-table-link"
+                        onClick={(e) => handleRouteLink(e, `/genes/${g.id.toLowerCase()}/`)}
+                      >
                         <i style={{ backgroundColor: g.color }} />
                         <em>{g.symbol}</em>
-                      </span>
+                      </a>
                     </td>
                     <td>{g.protein[depth]}</td>
                     <td className="mono-cell">{g.share}</td>
@@ -213,7 +224,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                           className="inline-jump inline-jump--muted"
                           onClick={(e) => handleRouteLink(e, `/genes/${g.id.toLowerCase()}/`)}
                         >
-                          Guide
+                          {g.symbol} guide
                         </a>
                         <button
                           type="button"
@@ -260,7 +271,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
             </div>
             <p className="section-lead">
               {depth === 'plain'
-                ? 'Doctors suspect HS when a blood test shows non-immune red cell breakdown, compact hemoglobin-packed cells (MCHC ≥36 g/dL), and round spherocytes under the microscope — then confirm it with targeted membrane or DNA tests.'
+                ? 'Doctors suspect HS when blood work shows non-immune hemolytic anemia (high reticulocytes, low haptoglobin, indirect hyperbilirubinemia), compact cells (MCHC ≥36 g/dL, wide RDW), and round spherocytes on smear — then confirm with EMA or DNA testing.'
                 : 'Suspect HS in DAT (Coombs)-negative hemolytic anemia with elevated MCHC (≥36 g/dL), wide RDW, elevated LDH/indirect bilirubin, low haptoglobin, reticulocytosis, and peripheral blood spherocytes — followed by confirmatory phenotypic or molecular testing.'}
             </p>
           </div>
@@ -336,7 +347,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
             </summary>
             <div className="ed-details__body ed-details__cols">
               <div>
-                <h4>In Newborns</h4>
+                <h3>In Newborns</h3>
                 <ul>
                   <li>
                     <strong>Neonatal alloimmune hemolysis (HDFN):</strong> ABO/Rh incompatibility; abundant spherocytes, but transient and <strong>DAT-positive</strong>.
@@ -347,7 +358,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 </ul>
               </div>
               <div>
-                <h4>In Children &amp; Adults</h4>
+                <h3>In Children &amp; Adults</h3>
                 <ul>
                   <li>
                     <strong>Autoimmune hemolytic anemia (AIHA):</strong> Usually DAT-positive, negative family history, prior normal CBCs.
@@ -407,6 +418,23 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                   : 'Delay total splenectomy until >5 years of age after encapsulated-organism immunizations (Grade 2C); partial splenectomy may be considered after age 3 (Grade 2C) to preserve immune function while deferring total resection (splenic remnant regrowth leads to later completion in ~27%). Complete α-spectrin or Band 3 null HS does not respond to splenectomy.'}
               </p>
             </article>
+          </div>
+
+          <div className="topic-links-strip topic-links-strip--two">
+            {careGuides.map((guide) => (
+              <a
+                key={guide.path}
+                href={guide.path}
+                className="related-card"
+                onClick={(e) => handleRouteLink(e, guide.path)}
+              >
+                <span className="related-card__kicker">{guide.kicker}</span>
+                <strong>{guide.h1}</strong>
+                <span className="related-card__cta">
+                  Read deep dive <ArrowUpRight size={13} />
+                </span>
+              </a>
+            ))}
           </div>
 
           <div className="details-stack">
@@ -547,7 +575,9 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               <p className="eyebrow">Peer-Reviewed Sources</p>
               <h2 className="refs-title">Clinical guidelines &amp; primary literature</h2>
             </div>
-            <span className="refs-updated">Last updated {SITE_LAST_UPDATED}</span>
+            <time className="refs-updated" dateTime={SITE_LAST_UPDATED}>
+              Last updated {SITE_LAST_UPDATED}
+            </time>
           </div>
           <ol className="refs-grid">
             {PUBMED_REFERENCES.map((ref) => (
@@ -564,62 +594,6 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           </ol>
         </div>
       </section>
-
-      {/* QUIET FOOTER & DISCLAIMER */}
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div>
-            <p className="footer-brand">Hereditary Spherocytosis — 3D Interactive Atlas</p>
-            <p className="footer-note">
-              <strong>Educational resource only:</strong> This interactive site is designed to help
-              visualize red blood cell biology and summarize published clinical literature. It is
-              not medical advice and should not replace guidance from a qualified hematologist or
-              pediatrician.
-            </p>
-            <p className="footer-contact">
-              Site feedback &amp; corrections (non-medical):{' '}
-              <a
-                href="https://github.com/danielgeri"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub (@danielgeri)
-              </a>
-              <span aria-hidden="true"> · </span>
-              <a
-                href="https://github.com/danielgeri/hereditary-spherocytosis-website/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Report an issue
-              </a>
-            </p>
-          </div>
-          <div className="footer-meta">
-            <p>
-              Grounded in Kalfa TA, Means RT Jr, Tirnauer JS. <em>Hereditary spherocytosis.</em>{' '}
-              UpToDate Topic 7079 v47.0 (literature review current through Nov 2024).
-            </p>
-            <div className="footer-pwa">
-              {isStandalone ? (
-                <span className="pwa-badge">
-                  <Check size={13} />
-                  <span>Installed App · Offline Ready</span>
-                </span>
-              ) : canPromptInstall ? (
-                <button type="button" className="pwa-install-btn" onClick={triggerInstall}>
-                  <Download size={13} />
-                  <span>Install App (Offline Ready)</span>
-                </button>
-              ) : isIosSafari ? (
-                <span className="pwa-hint">
-                  Install as an app: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>
-                </span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };

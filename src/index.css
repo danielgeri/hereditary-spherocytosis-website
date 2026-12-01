@@ -904,12 +904,13 @@ body {
   margin-bottom: 0.22rem;
 }
 
-.micro-gene-title-row h3 {
+.micro-gene-title-row .micro-gene-title {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
   font-size: 1.25rem;
   line-height: 1.1;
+  color: var(--ink-primary);
 }
 
 .micro-gene-inherit {
@@ -1465,6 +1466,71 @@ input[type='range']:focus-visible {
   margin-top: 1.35rem;
 }
 
+.topic-links-strip--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gene-table-link {
+  text-decoration: none;
+  color: inherit;
+  transition: color 140ms ease;
+}
+
+.gene-table-link:hover {
+  color: var(--accent-crimson);
+}
+
+.spotlight-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+}
+
+.spotlight-meta-bar > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.spotlight-meta-bar dt {
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.spotlight-meta-bar dd {
+  margin: 0;
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.spotlight-clinical-notes {
+  display: grid;
+  gap: 0.75rem;
+  line-height: 1.65;
+}
+
+.stage-webgl-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: radial-gradient(circle at 54% 46%, #f8f4ee 0%, var(--bg-studio) 72%);
+}
+
+.stage-webgl-fallback img {
+  max-width: min(640px, 88%);
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-dock);
+}
+
 .related-guides__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -1786,7 +1852,7 @@ input[type='range']:focus-visible {
   gap: 1.5rem;
 }
 
-.ed-details__cols h4 {
+.ed-details__cols h3 {
   margin: 0 0 0.45rem;
   font-size: 0.86rem;
   font-weight: 600;
@@ -1811,6 +1877,46 @@ input[type='range']:focus-visible {
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-page);
   padding: 2.5rem 0 3rem;
+}
+
+.footer-guides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
+  padding-bottom: 1.85rem;
+  margin-bottom: 1.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-guides__label {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.footer-guides__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+}
+
+.footer-guides__list a {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.footer-guides__list a:hover {
+  color: var(--accent-crimson);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer-inner {
@@ -1968,6 +2074,7 @@ input[type='range']:focus-visible {
 
   .stage-dock__macro,
   .section-header,
+  .footer-guides,
   .footer-inner {
     grid-template-columns: 1fr;
   }
@@ -2134,7 +2241,7 @@ input[type='range']:focus-visible {
     padding-top: 0.45rem;
   }
 
-  .micro-gene-title-row h3 {
+  .micro-gene-title-row .micro-gene-title {
     font-size: 1.08rem;
   }
 

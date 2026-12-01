@@ -24,10 +24,10 @@ export const RouteSpotlight: React.FC<RouteSpotlightProps> = ({
     onNavigate(path, hash);
   };
 
-  const parentSection =
-    route.kind === 'gene'
-      ? { label: 'Five Genes', hash: '#genetics' }
-      : { label: 'Evaluation & Diagnosis', hash: '#diagnosis' };
+  const parentSection = {
+    label: route.sectionLabel,
+    hash: route.parentHash,
+  };
 
   return (
     <section id="guide" className="ed-section route-spotlight">
@@ -48,6 +48,26 @@ export const RouteSpotlight: React.FC<RouteSpotlightProps> = ({
           <div>
             <p className="eyebrow">{route.kicker}</p>
             <h1 className="spotlight-title">{route.h1}</h1>
+            {route.geneMeta && (
+              <dl className="spotlight-meta-bar" aria-label="Molecular identifiers">
+                <div>
+                  <dt>Subtype</dt>
+                  <dd>{route.geneMeta.subtype}</dd>
+                </div>
+                <div>
+                  <dt>OMIM</dt>
+                  <dd>#{route.geneMeta.omimId}</dd>
+                </div>
+                <div>
+                  <dt>Locus</dt>
+                  <dd>Chr {route.geneMeta.locus}</dd>
+                </div>
+                <div>
+                  <dt>ICD-10</dt>
+                  <dd>D58.0</dd>
+                </div>
+              </dl>
+            )}
           </div>
           <div className="spotlight-actions">
             <button type="button" className="spotlight-btn spotlight-btn--primary" onClick={onFocusScene}>
@@ -85,6 +105,21 @@ export const RouteSpotlight: React.FC<RouteSpotlightProps> = ({
               <p key={i}>{para[depth]}</p>
             ))}
           </div>
+        )}
+
+        {depth === 'plain' && (
+          <details className="ed-details">
+            <summary>
+              <span>Clinical &amp; molecular reference summary ({route.shortLabel})</span>
+              <ChevronDown size={16} className="ed-details__chev" />
+            </summary>
+            <div className="ed-details__body spotlight-clinical-notes">
+              <p>{route.lead.clinical}</p>
+              {route.deepDiveParagraphs?.map((para, i) => (
+                <p key={i}>{para.clinical}</p>
+              ))}
+            </div>
+          </details>
         )}
 
         {route.faqs.length > 0 && (

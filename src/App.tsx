@@ -2,12 +2,33 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trackEventOnce, trackPageview } from './analytics';
 import { CellSandbox } from './components/CellSandbox';
 import { EditorialSections } from './components/EditorialSections';
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { GENES, GeneId, ReadingDepth } from './data/hsContent';
-import { getSeoRoute, normalizeRoutePath, SITE_ORIGIN } from './data/seoRoutes';
+import { getSeoRoute, normalizeRoutePath, SeoRouteConfig, SITE_ORIGIN } from './data/seoRoutes';
 
 interface AppProps {
   initialPath?: string;
+}
+
+function syncDocumentHead(route: SeoRouteConfig): void {
+  if (typeof document === 'undefined') return;
+  const canonicalUrl = `${SITE_ORIGIN}${route.path}`;
+  document.title = route.title;
+
+  const setAttr = (selector: string, attr: string, val: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, val);
+  };
+
+  setAttr('link[rel="canonical"]', 'href', canonicalUrl);
+  setAttr('meta[name="description"]', 'content', route.description);
+  setAttr('meta[property="og:type"]', 'content', route.kind === 'home' ? 'website' : 'article');
+  setAttr('meta[property="og:url"]', 'content', canonicalUrl);
+  setAttr('meta[property="og:title"]', 'content', route.title);
+  setAttr('meta[property="og:description"]', 'content', route.description);
+  setAttr('meta[name="twitter:title"]', 'content', route.title);
+  setAttr('meta[name="twitter:description"]', 'content', route.description);
 }
 
 export function App({ initialPath }: AppProps = {}) {
@@ -28,7 +49,7 @@ export function App({ initialPath }: AppProps = {}) {
 
   const activeRoute = useMemo(() => getSeoRoute(routePath), [routePath]);
 
-  // Keep browser history, <title>, and canonical URL synced on back/forward navigation
+  // Keep browser history, <title>, canonical, and social meta tags synced on back/forward navigation
   useEffect(() => {
     const onPopState = () => {
       const next = getSeoRoute(window.location.pathname);
@@ -40,9 +61,7 @@ export function App({ initialPath }: AppProps = {}) {
           GENES.find((g) => g.id === next.scenePreset.gene)?.defaultSphericity ??
           0.0
       );
-      document.title = next.title;
-      const canonical = document.querySelector('link[rel="canonical"]');
-      if (canonical) canonical.setAttribute('href', `${SITE_ORIGIN}${next.path}`);
+      syncDocumentHead(next);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -84,13 +103,7 @@ export function App({ initialPath }: AppProps = {}) {
         0.0
     );
 
-    if (typeof document !== 'undefined') {
-      document.title = next.title;
-      const canonical = document.querySelector('link[rel="canonical"]');
-      if (canonical) canonical.setAttribute('href', `${SITE_ORIGIN}${next.path}`);
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute('content', next.description);
-    }
+    syncDocumentHead(next);
 
     trackPageview(next.path, next.title);
 
@@ -184,6 +197,7 @@ export function App({ initialPath }: AppProps = {}) {
           onFocusScene={handleFocusScene}
         />
       </main>
+      <Footer onNavigate={handleNavigate} />
     </div>
   );
 }

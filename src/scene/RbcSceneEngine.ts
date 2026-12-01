@@ -62,6 +62,9 @@ export class RbcSceneEngine {
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
   private resizeObserver: ResizeObserver;
+  private visibilityObserver: IntersectionObserver | null = null;
+  private isInViewport = true;
+  private isDocumentHidden = false;
   private rafId = 0;
   private clock = new THREE.Clock();
   private elapsed = 0;
@@ -193,7 +196,40 @@ export class RbcSceneEngine {
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(container);
 
-    this.animate();
+    this.isDocumentHidden = typeof document !== 'undefined' && document.hidden;
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          this.isInViewport = entry.isIntersecting;
+          this.syncRenderLoop();
+        },
+        { rootMargin: '150px 0px' }
+      );
+      this.visibilityObserver.observe(container);
+    }
+
+    this.syncRenderLoop();
+  }
+
+  private onVisibilityChange = (): void => {
+    this.isDocumentHidden = document.hidden;
+    this.syncRenderLoop();
+  };
+
+  private syncRenderLoop(): void {
+    const shouldRun = this.isInViewport && !this.isDocumentHidden;
+    if (shouldRun && this.rafId === 0) {
+      this.clock.getDelta(); // reset elapsed delta so resume never jumps
+      this.animate();
+    } else if (!shouldRun && this.rafId !== 0) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
   }
 
   private setupLighting(): void {
@@ -761,8 +797,15 @@ export class RbcSceneEngine {
   }
 
   public dispose(): void {
-    cancelAnimationFrame(this.rafId);
+    if (this.rafId !== 0) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
     this.resizeObserver.disconnect();
+    this.visibilityObserver?.disconnect();
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    }
     const el = this.renderer.domElement;
     el.removeEventListener('pointerdown', this.onPointerDown);
     el.removeEventListener('pointermove', this.onPointerMove);
