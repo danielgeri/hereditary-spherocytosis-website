@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { trackEventOnce, trackPageview } from './analytics';
+import { trackEventOnce } from './analytics';
 import { CellSandbox } from './components/CellSandbox';
 import { EditorialSections } from './components/EditorialSections';
 import { Footer } from './components/Footer';
@@ -104,8 +104,6 @@ export function App({ initialPath }: AppProps = {}) {
     );
 
     syncDocumentHead(next);
-
-    trackPageview(next.path, next.title);
 
     if (typeof window !== 'undefined') {
       window.requestAnimationFrame(() => {
